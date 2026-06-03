@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gabinete Psicoterapéutico Inteligente - Resúmenes & Diplomas</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Alex+Brush&display=swap" rel="stylesheet">
+    <!-- CSS Link -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Markdown Parser (Marked) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar: Configuration and Instructions -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo-area">
+                <div class="logo-icon">Ψ</div>
+                <h2>Gabinete Mente</h2>
+            </div>
+            
+            <div class="sidebar-section">
+                <h3>Configuración API</h3>
+                <div class="input-group">
+                    <label for="gemini-key">Gemini API Key</label>
+                    <input type="password" id="gemini-key" placeholder="AIzaSy..." class="form-control">
+                    <span class="input-helper">Tu clave se guarda localmente en tu navegador.</span>
+                </div>
+                <div class="input-group">
+                    <label for="gemini-model">Modelo de IA</label>
+                    <select id="gemini-model" class="form-control">
+                        <option value="gemini-2.5-flash" selected>Gemini 2.5 Flash (Recomendado)</option>
+                        <option value="gemini-2.5-pro">Gemini 2.5 Pro (Análisis Profundo)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="sidebar-section guide-section">
+                <h3>Importación desde Drive</h3>
+                <p>Para leer desde tu Google Drive:</p>
+                <ol>
+                    <li>En tu Google Doc, haz clic en <strong>Compartir</strong>.</li>
+                    <li>Cambia el acceso a <strong>"Cualquier persona con el enlace puede ver"</strong>.</li>
+                    <li>Copia el enlace y pégalo en la barra de búsqueda de la derecha.</li>
+                </ol>
+                <div class="alert-info">
+                    <strong>Nota de Privacidad:</strong> Si prefieres no compartir el enlace, puedes copiar el texto del documento y pegarlo en la pestaña de entrada manual.
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <p>Versión 1.0.0 | Psicología Clínica</p>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1>Portal de Apoyo Psicoterapéutico</h1>
+                    <p>Integración de DSM-5, ACT y Terapia Narrativa</p>
+                </div>
+                <button class="toggle-sidebar-btn" id="toggle-sidebar" title="Configuración">
+                    <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </header>
+
+            <!-- Input Console: Google Docs URL, file upload or copy-paste -->
+            <section class="console-card glass">
+                <div class="console-header">
+                    <h3>Insumo de Notas de Sesiones</h3>
+                    <div class="input-selector">
+                        <button class="selector-btn active" data-type="url" id="btn-select-url">Google Doc Link</button>
+                        <button class="selector-btn" data-type="paste" id="btn-select-paste">Texto / Copia-Pega</button>
+                        <button class="selector-btn" data-type="file" id="btn-select-file">Subir Archivo</button>
+                    </div>
+                </div>
+
+                <!-- Input body type: URL -->
+                <div class="input-panel active" id="panel-url">
+                    <div class="search-bar">
+                        <input type="text" id="doc-url" placeholder="Pega el enlace de Google Docs aquí... (ej. https://docs.google.com/document/d/...)" class="form-control">
+                        <button class="btn btn-primary" id="btn-import-url">
+                            <span class="btn-text">Importar Doc</span>
+                            <span class="spinner" id="import-spinner"></span>
+                        </button>
+                    </div>
+                    <p class="panel-status-text" id="url-status">Introduce un enlace público de Google Docs para extraer su contenido.</p>
+                </div>
+
+                <!-- Input body type: Paste -->
+                <div class="input-panel" id="panel-paste">
+                    <textarea id="notes-paste" placeholder="Pega los registros de seguimiento o notas de las sesiones aquí. Asegúrate de incluir expresiones literales del paciente..." class="form-control text-area-notes"></textarea>
+                    <p class="panel-status-text" id="paste-status">Las notas ingresadas aquí se utilizarán para la tarea seleccionada.</p>
+                </div>
+
+                <!-- Input body type: File Upload -->
+                <div class="input-panel" id="panel-file">
+                    <div class="drop-zone" id="drop-zone">
+                        <svg viewBox="0 0 24 24" width="48" height="48" stroke="currentColor" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round" class="drop-icon"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        <p>Arrastra tu archivo de notas (.txt, .md) aquí o <span class="highlight">haz clic para buscar</span></p>
+                        <input type="file" id="file-input" accept=".txt,.md" style="display: none;">
+                    </div>
+                    <p class="panel-status-text" id="file-status">Ningún archivo cargado.</p>
+                </div>
+
+                <!-- Indicator of loaded content -->
+                <div class="loaded-content-indicator" id="content-indicator" style="display: none;">
+                    <span class="indicator-dot"></span>
+                    <span class="indicator-text" id="indicator-text">Notas listas (0 caracteres)</span>
+                    <button class="btn-clear" id="btn-clear-content" title="Limpiar contenido">&times;</button>
+                </div>
+            </section>
+
+            <!-- Navigation Tabs for the 3 tasks -->
+            <nav class="task-tabs-nav">
+                <button class="tab-btn active" data-task="summary">
+                    <span class="tab-num">1</span>
+                    <span class="tab-title">Resumen de Proceso</span>
+                </button>
+                <button class="tab-btn" data-task="interventions">
+                    <span class="tab-num">2</span>
+                    <span class="tab-title">Intervenciones Futuras</span>
+                </button>
+                <button class="tab-btn" data-task="diploma">
+                    <span class="tab-num">3</span>
+                    <span class="tab-title">Diploma Michael White</span>
+                </button>
+            </nav>
+
+            <!-- Dashboard Task Content Panels -->
+            <section class="task-content">
+                <!-- Task 1: Summary -->
+                <div class="task-panel active" id="task-panel-summary">
+                    <div class="panel-intro-card">
+                        <div class="intro-icon">📋</div>
+                        <div class="intro-text">
+                            <h4>Resumen del Proceso Clínico</h4>
+                            <p>Genera un informe que consolida el avance terapéutico a lo largo de las sesiones, evaluando criterios del DSM-5, los procesos de flexibilidad de ACT y rescatando los acontecimientos extraordinarios de la Terapia Narrativa. Incluye citas textuales para compartir con el consultante.</p>
+                        </div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn btn-action" id="btn-generate-summary">
+                            <span>Generar Resumen de Proceso</span>
+                            <span class="spinner" id="summary-spinner"></span>
+                        </button>
+                    </div>
+                    <div class="output-wrapper" id="output-wrapper-summary">
+                        <div class="output-actions">
+                            <span class="output-label">Resultado del Análisis</span>
+                            <div class="btn-group">
+                                <button class="btn btn-secondary btn-sm" id="btn-copy-summary">Copiar</button>
+                                <button class="btn btn-secondary btn-sm" id="btn-print-summary">Imprimir / PDF</button>
+                            </div>
+                        </div>
+                        <div class="output-placeholder" id="placeholder-summary">
+                            El resumen generado se mostrará aquí...
+                        </div>
+                        <article class="output-display markdown-body" id="display-summary" style="display: none;"></article>
+                    </div>
+                </div>
+
+                <!-- Task 2: Interventions -->
+                <div class="task-panel" id="task-panel-interventions">
+                    <div class="panel-intro-card">
+                        <div class="intro-icon">💡</div>
+                        <div class="intro-text">
+                            <h4>Propuesta de Intervención Psicoterapéutica</h4>
+                            <p>Sugerencias detalladas de líneas de exploración narrativa (preguntas de externalización), técnicas terapéuticas de ACT (metáforas, ejercicios experienciales) y estrategias generales a seguir en las próximas sesiones.</p>
+                        </div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn btn-action" id="btn-generate-interventions">
+                            <span>Sugerir Intervenciones y Acciones</span>
+                            <span class="spinner" id="interventions-spinner"></span>
+                        </button>
+                    </div>
+                    <div class="output-wrapper" id="output-wrapper-interventions">
+                        <div class="output-actions">
+                            <span class="output-label">Intervenciones Sugeridas</span>
+                            <div class="btn-group">
+                                <button class="btn btn-secondary btn-sm" id="btn-copy-interventions">Copiar</button>
+                                <button class="btn btn-secondary btn-sm" id="btn-print-interventions">Imprimir / PDF</button>
+                            </div>
+                        </div>
+                        <div class="output-placeholder" id="placeholder-interventions">
+                            Las sugerencias terapéuticas se mostrarán aquí...
+                        </div>
+                        <article class="output-display markdown-body" id="display-interventions" style="display: none;"></article>
+                    </div>
+                </div>
+
+                <!-- Task 3: Diploma (Michael White Style) -->
+                <div class="task-panel" id="task-panel-diploma">
+                    <div class="panel-intro-card">
+                        <div class="intro-icon">🎓</div>
+                        <div class="intro-text">
+                            <h4>Diploma Narrativo de Cierre</h4>
+                            <p>Crea un contra-documento terapéutico al estilo de Michael White que celebra el conocimiento local, las tácticas y la resistencia del consultante frente a los esfuerzos del Problema por gobernar su vida.</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Certificate fields (Optional overrides) -->
+                    <div class="diploma-form-grid glass">
+                        <div class="input-group">
+                            <label for="client-name">Nombre del Consultante (Opcional)</label>
+                            <input type="text" id="client-name" placeholder="Ej. Ana María Pérez" class="form-control">
+                        </div>
+                        <div class="input-group">
+                            <label for="problem-name">El Problema Externalizado (Opcional)</label>
+                            <input type="text" id="problem-name" placeholder="Ej. El Tirano de la Exigencia" class="form-control">
+                        </div>
+                        <div class="input-group" style="grid-column: span 2;">
+                            <label for="achievement-override">Logro Terapéutico más Relevante (Opcional)</label>
+                            <input type="text" id="achievement-override" placeholder="Ej. conectar con su valor propio y establecer límites" class="form-control">
+                        </div>
+                        <div class="input-group" style="grid-column: span 2;">
+                            <label>Logros Complementarios (Opcionales - Max 3)</label>
+                            <input type="text" id="comp-achievement-1" placeholder="Logro complementario 1 (ej. Aprender a 'respirar con la tormenta')" class="form-control" style="margin-bottom: 8px;">
+                            <input type="text" id="comp-achievement-2" placeholder="Logro complementario 2 (ej. Decirle a la culpa: 'hoy no gobernaras mi tarde')" class="form-control" style="margin-bottom: 8px;">
+                            <input type="text" id="comp-achievement-3" placeholder="Logro complementario 3" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="action-bar">
+                        <button class="btn btn-action" id="btn-generate-diploma">
+                            <span>Elaborar Diploma Narrativo</span>
+                            <span class="spinner" id="diploma-spinner"></span>
+                        </button>
+                    </div>
+
+                    <div class="output-wrapper" id="output-wrapper-diploma">
+                        <div class="output-actions">
+                            <span class="output-label">Previsualización del Diploma</span>
+                            <div class="btn-group">
+                                <button class="btn btn-secondary btn-sm" id="btn-print-diploma">Imprimir / Guardar PDF</button>
+                            </div>
+                        </div>
+                        
+                        <div class="output-placeholder" id="placeholder-diploma">
+                            El diploma redactado y estructurado se mostrará aquí...
+                        </div>
+
+                        <!-- Elegant Visual Diploma Container -->
+                        <div class="diploma-container-wrapper" id="diploma-print-area" style="display: none;">
+                            <div class="diploma-card">
+                                <div class="diploma-border-outer">
+                                    <div class="diploma-border-inner">
+                                        <div class="diploma-seal">Ψ</div>
+                                        <h1 class="diploma-title">Diploma de Logros Terapéuticos</h1>
+                                        
+                                        <p class="diploma-declaration-text">Se otorga formal e irrevocablemente este reconocimiento a:</p>
+                                        <h2 class="diploma-recipient-name" id="dip-client-name">Ana María Pérez</h2>
+                                        
+                                        <p class="diploma-body-text">
+                                            Por haber reclamado activamente su territorio de vida al lograr <strong id="dip-main-achievement" class="highlight-achievement">conectar con su valor propio</strong>, logrando así debilitar y derrotar la influencia opresiva de <strong id="dip-defeated-obstacle" class="externalized-problem">EL OGRO DE LA EXIGENCIA</strong>.
+                                        </p>
+
+                                        <p class="diploma-section-label">Se documentan también los siguientes saberes locales y tácticas de resistencia:</p>
+                                        <ul class="diploma-skills-list" id="dip-skills-list">
+                                            <!-- Will be populated dynamically -->
+                                        </ul>
+
+                                        <p class="diploma-conclusion-text" id="dip-conclusion">
+                                            A partir de esta fecha, se le reconoce como autora legítima de su propia historia.
+                                        </p>
+
+                                        <div class="diploma-signatures">
+                                            <div class="sig-block single-sig">
+                                                <div class="sig-image-container">
+                                                    <img src="firma.png" alt="Firma del Psicoterapeuta" class="signature-img">
+                                                </div>
+                                                <div class="sig-line"></div>
+                                                <p class="sig-name" id="dip-sig-name">Dr. Eduardo Esteban González Vega</p>
+                                                <p class="sig-title">Psicoterapeuta Clínico</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div class="diploma-date" id="dip-date">
+                                            Otorgado el 3 de junio de 2026
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="app.js"></script>
+</body>
+</html>
